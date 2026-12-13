@@ -1,0 +1,10 @@
+node_modules
+dist
+.work
+*.blend*
+__pycache__
+.env*
+.work/
+node_modules/
+dist/
+.DS_Store

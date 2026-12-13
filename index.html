@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1624">
+  <meta name="description" content="Explore a furnished 995 sq ft apartment at Chymes @ Gurney, Kuala Lumpur. Rotate the 3D model, walk through nine rooms and watch the narrated film.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <title>Chymes @ Gurney · Interactive 3D tour</title>
+</head>
+<body data-mode="doll" data-light="day">
+<main id="app">
+  <canvas id="scene" aria-label="3D apartment. Drag to orbit, scroll to zoom, or use the room buttons." tabindex="0"></canvas>
+  <div id="loading"><img src="/mark.svg" alt=""><span>Opening the apartment…</span></div>
+  <div id="pins"></div>
+  <header>
+    <button class="identity" data-open="listing" aria-label="Chymes at Gurney listing details">
+      <img src="/mark.svg" alt="">
+      <span><strong>Chymes @ Gurney</strong><small><i data-lucide="map-pin"></i>Kuala Lumpur, Malaysia</small></span>
+    </button>
+    <nav id="modes" class="bubble" aria-label="View mode">
+      <button data-mode="doll" aria-pressed="true"><i data-lucide="box"></i>Dollhouse</button>
+      <button data-mode="walk" aria-pressed="false"><i data-lucide="footprints"></i>Walkthrough</button>
+      <button data-mode="plan" aria-pressed="false"><i data-lucide="panels-top-left"></i>Floor plan</button>
+    </nav>
+    <div class="actions">
+      <button class="bubble round" id="sound" aria-label="Ambient sound" title="Enable ambient sound" aria-pressed="false"><i data-lucide="volume-x"></i></button>
+      <button class="bubble round" data-open="share" aria-label="Share tour" title="Share tour"><i data-lucide="share-2"></i></button>
+      <button class="pill film bubble" data-open="film"><i data-lucide="play"></i>Watch film</button>
+    </div>
+  </header>
+
+  <section class="property" aria-label="Rental information">
+    <div class="rent">RM 2,900 <small>/ month</small></div>
+    <div class="facts"><span><i data-lucide="bed-double"></i>2 Beds</span><span><i data-lucide="bath"></i>2 Baths</span><span><i data-lucide="scan"></i>995 sq ft</span></div>
+    <button class="details" data-open="listing">Listing details <i data-lucide="arrow-up-right"></i></button>
+  </section>
+  <aside id="lights" class="bubble" aria-label="Lighting">
+    <button data-light="day" title="Day" aria-label="Day" aria-pressed="true"><i data-lucide="sun"></i><span>Day</span></button>
+    <button data-light="gold" title="KLCC Golden Hour" aria-label="KLCC Golden Hour" aria-pressed="false"><i data-lucide="sunset"></i><span>Golden hour</span></button>
+    <button data-light="night" title="Night" aria-label="Night" aria-pressed="false"><i data-lucide="moon"></i><span>Night</span></button>
+  </aside>
+  <aside class="tools" aria-label="Camera tools">
+    <button class="bubble round" id="expand" title="Fullscreen" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+    <div class="bubble zoom">
+      <button id="in" aria-label="Zoom in" title="Zoom in"><i data-lucide="plus"></i></button>
+      <button id="out" aria-label="Zoom out" title="Zoom out"><i data-lucide="minus"></i></button>
+    </div>
+    <button class="bubble round" id="reset" title="Reset view" aria-label="Reset view"><i data-lucide="rotate-ccw"></i></button>
+  </aside>
+  <button id="compass" aria-label="Reset orientation" title="Reset orientation">
+    <svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="33" fill="none" stroke="currentColor" stroke-opacity=".23" stroke-width="3" stroke-dasharray="1 4.18"/>
+    <path d="M36 12 44 40 36 36 28 40Z" fill="#ffba65"/><path d="M36 60 28 32 36 36 44 32Z" fill="currentColor"/></svg>
+  </button>
+  <div id="mini" class="bubble">
+    <svg id="minimap" viewBox="-6 73 930 1014" role="group" aria-label="Walkthrough floor plan">
+      <g id="zones"></g>
+      <g id="direction"><path d="M0 0-53-85Q0-111 53-85Z" fill="#ffb659" opacity=".45"/><circle r="36" fill="#ed942f" stroke="#fff" stroke-width="15"/></g>
+    </svg>
+    <button data-mode="plan">Floor plan<i data-lucide="expand"></i></button>
+  </div>
+  <div class="pad" aria-label="Move around">
+    <button data-key="w" aria-label="Forward"><i data-lucide="chevron-up"></i></button>
+    <button data-key="a" aria-label="Left"><i data-lucide="chevron-left"></i></button>
+    <button data-key="s" aria-label="Back"><i data-lucide="chevron-down"></i></button>
+    <button data-key="d" aria-label="Right"><i data-lucide="chevron-right"></i></button>
+  </div>
+  <section class="room-info">
+    <div class="instructions">Drag to look around<span> · WASD to move</span></div>
+    <div class="room-title">
+      <h2></h2>
+      <button id="angle" hidden><i data-lucide="camera"></i><span></span></button>
+    </div>
+    <p></p>
+  </section>
+  <section id="guide" class="bubble">
+    <div class="progress"></div>
+    <button aria-label="Previous room" id="prev"><i data-lucide="chevron-left"></i></button>
+    <button id="pause" class="dark round" aria-label="Pause guided tour"><i data-lucide="pause"></i></button>
+    <button aria-label="Next room" id="next"><i data-lucide="chevron-right"></i></button>
+    <span id="step"></span>
+    <button id="stop" aria-label="End guided tour"><i data-lucide="x"></i></button>
+  </section>
+  <button id="start" class="pill"><i data-lucide="route"></i>Guided tour</button>
+  <div class="hints"><span><i data-lucide="mouse"></i>Drag to orbit</span><i></i><span>Scroll to zoom</span></div>
+  <button id="gallery" class="bubble pill" data-open="photos"><i data-lucide="images"></i>Gallery</button>
+  <footer>
+    <button id="back" class="bubble round" aria-label="Previous rooms"><i data-lucide="chevron-left"></i></button>
+    <div id="rail" aria-label="Choose a room"></div>
+    <button id="more" class="bubble round" aria-label="More rooms"><i data-lucide="chevron-right"></i></button>
+  </footer>
+</main>
+<dialog id="listing">
+  <button class="close bubble round" aria-label="Close"><i data-lucide="x"></i></button>
+  <img class="cover" src="/thumbs/living.webp" alt="Architectural rendering of the lounge">
+  <div class="sheet">
+    <span class="eyebrow">For rent · Fully furnished</span>
+    <h2>Chymes @ Gurney</h2>
+    <p>Jalan Persiaran Gurney, Keramat<br>Kuala Lumpur, Malaysia</p>
+    <div class="rent">RM 2,900 <small>/ month</small></div>
+    <div id="amenities"></div>
+    <dl>
+      <div><dt>Developer</dt><dd>UEM Edgenta</dd></div>
+      <div><dt>Completed</dt><dd>2017</dd></div>
+      <div><dt>Tenure</dt><dd>Freehold</dd></div>
+      <div><dt>KLCC</dt><dd>5 min by car*</dd></div>
+      <div><dt>Dato Keramat LRT</dt><dd>950 m · 11 min walk*</dd></div>
+    </dl>
+    <p class="fine">*Travel estimates from the listing. This 3D reconstruction uses the floor plan and seven listing photos of the interior styled by The Makeover Guys. Dimensions, interiors and skyline views are illustrative. Confirm availability and views with the agent.</p>
+    <a class="pill dark" href="https://www.iproperty.com.my/property/kl-city-centre/chymes-gurney/rent-502434102/" target="_blank" rel="noopener">View listing on iProperty<i data-lucide="arrow-up-right"></i></a>
+  </div>
+</dialog>
+<dialog id="film" class="media">
+  <button class="close bubble round" aria-label="Close"><i data-lucide="x"></i></button>
+  <video controls playsinline preload="none" poster="/thumbs/living.webp" src="/walkthrough.mp4">
+    <track kind="captions" src="/tour.vtt" srclang="en" label="English">
+  </video>
+  <div class="media-bar"><strong>Chymes @ Gurney</strong><span>Architectural film · AI narration</span></div>
+</dialog>
+<dialog id="photos" class="media">
+  <button class="close bubble round" aria-label="Close"><i data-lucide="x"></i></button>
+  <img id="still" alt="">
+  <div class="media-bar">
+    <strong id="photo-name"></strong>
+    <div><button id="previous-photo" aria-label="Previous image"><i data-lucide="arrow-left"></i></button><span id="count"></span><button id="next-photo" aria-label="Next image"><i data-lucide="arrow-right"></i></button></div>
+  </div>
+</dialog>
+<dialog id="share">
+  <button class="close bubble round" aria-label="Close"><i data-lucide="x"></i></button>
+  <div class="sheet"><h2>Share this view</h2><p>Chymes @ Gurney · Kuala Lumpur</p><input aria-label="Tour link" readonly><button id="copy" class="pill dark"><i data-lucide="copy"></i>Copy link</button></div>
+</dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
